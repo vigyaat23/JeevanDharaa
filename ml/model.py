@@ -13,7 +13,9 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 
 
-DATASET_RELATIVE_PATH = os.path.join(os.path.dirname(__file__), "Hackathon Data.csv")
+# Get the directory where this model.py file is located
+MODEL_DIR = os.path.dirname(os.path.abspath(__file__))
+DATASET_RELATIVE_PATH = os.path.join(MODEL_DIR, "Hackathon Data.csv")
 
 
 def _load_dataset(path: str) -> pd.DataFrame:
@@ -93,30 +95,30 @@ def _dataset_summary(df: pd.DataFrame) -> Dict[str, Any]:
 
 
 def analyze_data() -> Dict[str, Any]:
-    """Load dataset, clean missing values, compute summary stats, train model, return metrics.
-
-    The function returns a JSON-serializable dictionary with dataset summary and model accuracy.
-    """
     df = _load_dataset(DATASET_RELATIVE_PATH)
 
-    # Identify target and split
-    target_col = _infer_target_column(df)
+    target_col = _infer_target_column(df)        # or hard-set your own
     X, y = _split_features_target(df, target_col)
+
+    # --- NEW: clean target ----------------------------------------
+    mask = y.notna()
+    X, y = X.loc[mask], y.loc[mask]              # 2
+    y = y.astype(str)                            # 3
+    # ---------------------------------------------------------------
 
     print("Target column inferred:", target_col)
     print("Unique values in target:", y.unique())
     print("Target dtype:", y.dtype)
-    # Build pipeline (contains imputers that handle missing values)
-    model, numeric_features, categorical_features = _build_pipeline(X)
 
-    # For classification, we need discrete target. If y is numeric with many unique values,
+    model, numeric_features, categorical_features = _build_pipeline(X)
     # attempt to binarize by median as a fallback heuristic.
     if pd.api.types.is_numeric_dtype(y) and y.nunique(dropna=True) > 10:
         y = (y > y.median()).astype(int)
 
 # Train-test split
+    stratify_val = y if y.nunique() > 1 else None
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y if y.nunique() > 1 else None
+        X, y, test_size=0.2, random_state=42, stratify=stratify_val
     )
 
     # Train
@@ -144,6 +146,8 @@ def analyze_data() -> Dict[str, Any]:
         },
         "metrics": {"accuracy": accuracy},
     }
+
+    return result
 
 
 

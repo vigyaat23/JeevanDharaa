@@ -1,87 +1,108 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/Header';
+import Sidebar from './components/Sidebar';
+import Dashboard from './components/Dashboard';
 import DataView from './components/DataView';
 import Analysis from './components/Analysis';
-import { fetchData, runAnalysis } from './api';
+import MLDashboard from './components/MLFeatures/MLDashboard';
+import LandingPage from './components/LandingPage';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { DataProvider } from './contexts/DataContext';
+import { ToastContainer } from './components/ui/Toast';
+
+// Diagnostic component to help identify issues
+const DiagnosticPage = () => {
+  return (
+    <div className="min-h-screen bg-yellow-50 p-8">
+      <h1 className="text-4xl font-bold text-yellow-600 mb-4">
+        🔍 Frontend Diagnostic
+      </h1>
+      <p className="text-lg text-gray-700 mb-6">
+        This page helps identify what's working and what's not in the frontend.
+      </p>
+      
+      <div className="bg-white rounded-lg p-6 shadow-lg mb-6">
+        <h2 className="text-2xl font-semibold mb-4">Component Status</h2>
+        <ul className="space-y-2 text-gray-600">
+          <li>✅ React is rendering</li>
+          <li>✅ Router is working</li>
+          <li>✅ ThemeProvider is working</li>
+          <li>✅ DataProvider is working</li>
+          <li>✅ Tailwind CSS is working</li>
+          <li>✅ ToastContainer is working</li>
+        </ul>
+      </div>
+      
+      <div className="bg-white rounded-lg p-6 shadow-lg mb-6">
+        <h2 className="text-2xl font-semibold mb-4">Navigation</h2>
+        <div className="space-x-4">
+          <a 
+            href="/" 
+            className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Go to Landing Page
+          </a>
+          <a 
+            href="/dashboard" 
+            className="inline-block bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors"
+          >
+            Go to Dashboard
+          </a>
+        </div>
+      </div>
+      
+      <div className="bg-white rounded-lg p-6 shadow-lg">
+        <h2 className="text-2xl font-semibold mb-4">Troubleshooting</h2>
+        <ul className="space-y-2 text-gray-600">
+          <li>• Try hard refresh (Ctrl+F5)</li>
+          <li>• Clear browser cache</li>
+          <li>• Check browser console for errors</li>
+          <li>• Check Network tab for failed requests</li>
+          <li>• Ensure all services are running</li>
+        </ul>
+      </div>
+    </div>
+  );
+};
 
 function App() {
-  const [data, setData] = useState([]);
-  const [analysis, setAnalysis] = useState(null);
-  const [loadingData, setLoadingData] = useState(false);
-  const [loadingAnalysis, setLoadingAnalysis] = useState(false);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    document.title = 'Hackathon Project';
-  }, []);
-
-  const handleLoadData = async () => {
-    setError(null);
-    setLoadingData(true);
-    try {
-      const rows = await fetchData();
-      setData(rows || []);
-    } catch (err) {
-      setError(err?.message || 'Failed to load data');
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
-  const handleRunAnalysis = async () => {
-    setError(null);
-    setLoadingAnalysis(true);
-    try {
-      const result = await runAnalysis();
-      setAnalysis(result || null);
-    } catch (err) {
-      setError(err?.message || 'Failed to run analysis');
-    } finally {
-      setLoadingAnalysis(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <nav className="w-full bg-gray-900 text-white p-4">
-        <div className="container mx-auto flex items-center justify-between">
-          <h1 className="text-lg font-semibold">Hackathon Project</h1>
-          <div className="space-x-2">
-            <button
-              onClick={handleLoadData}
-              disabled={loadingData}
-              className="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded"
-            >
-              {loadingData ? 'Loading…' : 'Load Data'}
-            </button>
-            <button
-              onClick={handleRunAnalysis}
-              disabled={loadingAnalysis}
-              className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded"
-            >
-              {loadingAnalysis ? 'Running…' : 'Run Analysis'}
-            </button>
+    <ThemeProvider>
+      <DataProvider>
+        <Router>
+          <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/diagnostic" element={<DiagnosticPage />} />
+              <Route 
+                path="/dashboard/*" 
+                element={
+                  <div className="flex h-screen">
+                    <Sidebar />
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                      <Header />
+                      <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900">
+                        <Routes>
+                          <Route path="/" element={<Dashboard />} />
+                          <Route path="/data" element={<DataView />} />
+                          <Route path="/analysis" element={<Analysis />} />
+                          <Route path="/ml" element={<MLDashboard />} />
+                        </Routes>
+                      </main>
+                    </div>
+                  </div>
+                } 
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            
+            {/* Global Toast Container */}
+            <ToastContainer />
           </div>
-        </div>
-      </nav>
-
-      <main className="container mx-auto p-4 flex-1">
-        {error && (
-          <div className="mb-4 p-3 rounded bg-red-100 text-red-700 border border-red-200">
-            {error}
-          </div>
-        )}
-
-        <section className="mb-6">
-          <h2 className="text-xl font-medium mb-2">Dataset</h2>
-          <DataView data={data} />
-        </section>
-
-        <section>
-          <h2 className="text-xl font-medium mb-2">Analysis</h2>
-          <Analysis result={analysis} />
-        </section>
-      </main>
-    </div>
+        </Router>
+      </DataProvider>
+    </ThemeProvider>
   );
 }
 

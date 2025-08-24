@@ -1,0 +1,33 @@
+{
+  "pipeline_name": "Blood Donation Prediction System",
+  "timestamp": "2025-08-24T02:38:18.749141",
+  "overall_status": "success",
+  "pipeline_stages": {
+    "data_cleaning": {
+      "success": true,
+      "input_file": "../ml/Hackathon Data.csv",
+      "output_file": "data/processed/cleaned_blood_donation_data.csv",
+      "initial_rows": 7033,
+      "final_rows": 133,
+      "rows_removed": 6900,
+      "cleaning_time": 0.35656046867370605,
+      "cleaning_details": {
+        "missing_values": {
+          "overall": "Dropped 6900 rows with missing values"
+        },
+        "outliers": {},
+        "validation": {
+          "blood_types": "Cleaned 8 invalid blood type formats"
+        }
+      }
+    }
+  },
+  "summary": {
+    "total_stages": 1,
+    "successful_stages": 1,
+    "failed_stages": 0,
+    "total_processing_time": 0.35656046867370605,
+    "data_processed": 133,
+    "data_cleaned": 6900
+  }
+}

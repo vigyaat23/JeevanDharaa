@@ -1,0 +1,220 @@
+# Blood Donation Prediction System Configuration
+
+# Data Processing
+data:
+  raw_data_path: "../ml/Hackathon Data.csv"
+  processed_data_path: "data/processed/"
+  external_data_path: "data/external/"
+  
+  # Feature Engineering
+  feature_engineering:
+    rfmt_features: true
+    geospatial_features: true
+    temporal_features: true
+    blood_group_features: true
+    
+  # Data Cleaning
+  data_cleaning:
+    handle_missing_values: "impute"
+    outlier_detection: "iqr"
+    date_format: "%Y-%m-%d %H:%M:%S.%f"
+    
+  # Geospatial Processing
+  geospatial:
+    coordinate_system: "WGS84"
+    distance_metric: "haversine"
+    clustering_algorithm: "kmeans"
+    max_clusters: 20
+
+# Model Configuration
+models:
+  # Donor Availability Prediction
+  donor_prediction:
+    algorithm: "xgboost"
+    hyperparameters:
+      n_estimators: 1000
+      max_depth: 6
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      random_state: 42
+    
+    # Feature Selection
+    features:
+      rfmt:
+        recency_days: true
+        frequency_rate: true
+        monetary_volume: true
+        time_since_first: true
+      
+      geospatial:
+        latitude: false
+        longitude: false
+        donor_density: false
+        distance_to_drive: false
+      
+      temporal:
+        month: true
+        day_of_week: true
+        holiday: false
+        season: false
+      
+      blood_group:
+        blood_type: true
+        rh_factor: false
+        compatibility_score: true
+    
+    # Training
+    training:
+      test_size: 0.2
+      validation_size: 0.1
+      cross_validation_folds: 5
+      early_stopping_rounds: 50
+      
+    # Evaluation Metrics
+    evaluation:
+      primary_metric: "f1_score"
+      secondary_metrics: ["precision", "recall", "auc", "mcc"]
+      threshold_optimization: true
+
+  # Blood Demand Forecasting
+  demand_forecasting:
+    algorithm: "prophet"
+    hyperparameters:
+      changepoint_prior_scale: 0.05
+      seasonality_prior_scale: 10.0
+      holidays_prior_scale: 10.0
+      seasonality_mode: "multiplicative"
+    
+    # Time Series Features
+    features:
+      seasonality:
+        yearly: true
+        weekly: true
+        daily: false
+      
+      holidays:
+        include_holidays: true
+        custom_holidays: true
+      
+      external_regressors:
+        population_density: true
+        hospital_count: true
+        emergency_events: true
+    
+    # Forecasting
+    forecasting:
+      forecast_periods: 30
+      confidence_interval: 0.95
+      seasonality_detection: true
+
+  # Geospatial Clustering
+  geospatial_clustering:
+    algorithm: "kmeans"
+    hyperparameters:
+      n_clusters: 10
+      random_state: 42
+      n_init: 10
+      max_iter: 300
+    
+    # Clustering Features
+    features:
+      location:
+        latitude: true
+        longitude: true
+        elevation: false
+      
+      demographic:
+        population_density: true
+        donor_density: true
+        accessibility_score: true
+      
+      historical:
+        success_rate: true
+        attendance_rate: true
+        donation_volume: true
+    
+    # Optimization
+    optimization:
+      objective: "maximize_donor_turnout"
+      constraints:
+        min_distance_between_drives: 5.0  # km
+        max_travel_time: 30.0  # minutes
+        min_population_coverage: 1000
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  timeout: 30
+  
+  # Rate Limiting
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+    burst_limit: 20
+  
+  # Caching
+  caching:
+    enabled: true
+    ttl: 3600  # seconds
+    max_size: 1000
+  
+  # Authentication
+  authentication:
+    enabled: false
+    api_key_required: false
+
+# Google Maps Integration
+google_maps:
+  api_key: "${GOOGLE_MAPS_API_KEY}"
+  services:
+    geocoding: true
+    distance_matrix: true
+    places: true
+    directions: true
+  
+  # Rate Limiting
+  rate_limits:
+    requests_per_second: 10
+    daily_quota: 2500
+  
+  # Caching
+  cache_duration: 86400  # 24 hours
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/system.log"
+  max_file_size: "10MB"
+  backup_count: 5
+
+# Monitoring
+monitoring:
+  metrics_collection: true
+  performance_tracking: true
+  alerting:
+    enabled: true
+    thresholds:
+      prediction_accuracy: 0.8
+      api_response_time: 0.2
+      error_rate: 0.05
+
+# Deployment
+deployment:
+  environment: "development"
+  debug: true
+  reload: true
+  
+  # Database
+  database:
+    url: "${DATABASE_URL}"
+    pool_size: 10
+    max_overflow: 20
+  
+  # Redis
+  redis:
+    url: "${REDIS_URL}"
+    max_connections: 20
